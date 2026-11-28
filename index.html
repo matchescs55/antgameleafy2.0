@@ -2879,5 +2879,35 @@ const _cr99=credits;credits=function(){_cr99();const r=document.querySelector(".
 const _dm99=devMenu;devMenu=function(){_dm99();const c=document.querySelector("#ov .mmcol");if(!c)return;const row=document.createElement("div");row.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:6px";for(const k of Object.keys(BCI)){const b=document.createElement("button");b.className="btn bk";b.style.fontSize="12px";b.textContent="Boss intro: "+BCI[k].n.replace("THE ","");b.onclick=()=>{ov("");if(!G.zc||!G.tr)newGame();G.zc=G.zc||{};G.tr=G.tr||{};G.fd=G.fd||{};G.X=G.X||{};G.st="play";P.x=P.x||600;P.y=P.y||600;setTimeout(()=>{if(G.st=="play")bossCine(k,P.x+360,P.y-90)},120)};row.appendChild(b)}c.insertBefore(row,c.firstChild)};
 /* ---- stop game keys from eating typed letters ---- */
 
+/* ===== intro soundtrack ===== */
+let IAU=null,NOISEB=null;
+function introSoundStart(){if(!INTRO||IAU||mute||!ac||ac.state!="running")return;const g=ac.createGain();g.gain.value=.95;g.connect(ac.destination);IAU={g,t0:ac.currentTime+.05,r0:INTRO.t/1.8};
+if(!NOISEB){NOISEB=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=NOISEB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+const A=r=>IAU.t0+Math.max(0,r-IAU.r0);
+const tone=(r,dur,f,ty,v,att,f2)=>{if(r+dur<IAU.r0)return;const st=A(r),o=ac.createOscillator(),gg=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,st);if(f2)o.frequency.exponentialRampToValueAtTime(f2,st+dur);gg.gain.setValueAtTime(.0001,st);gg.gain.linearRampToValueAtTime(v,st+(att||.01));gg.gain.exponentialRampToValueAtTime(.0005,st+dur);o.connect(gg);gg.connect(IAU.g);o.start(st);o.stop(st+dur+.05)};
+const noise=(r,dur,v,ft,f0,f1)=>{if(r+dur<IAU.r0)return;const st=A(r),s=ac.createBufferSource(),fl=ac.createBiquadFilter(),gg=ac.createGain();s.buffer=NOISEB;s.loop=true;fl.type=ft;fl.frequency.setValueAtTime(f0,st);fl.frequency.exponentialRampToValueAtTime(f1,st+dur);gg.gain.setValueAtTime(.0001,st);gg.gain.linearRampToValueAtTime(v,st+Math.min(.3,dur*.3));gg.gain.exponentialRampToValueAtTime(.0005,st+dur);s.connect(fl);fl.connect(gg);gg.connect(IAU.g);s.start(st);s.stop(st+dur+.05)};
+const pad=(r,dur,fs,v,ty)=>fs.forEach(f=>tone(r,dur,f,ty||"sine",v,Math.min(.9,dur*.35)));
+/* wind bed */
+noise(0,8.6,.018,"bandpass",450,600);noise(8.4,6,.04,"bandpass",260,800);
+/* A: warm meadow */
+pad(0,3.2,[261.6,329.6,392],.03,"triangle");pad(0,3.2,[130.8],.05);[523,659,784,659,784,1047].forEach((f,i)=>tone(.1+i*.4,.9,f,"triangle",.05,.01));
+[.3,.65,1,1.55,1.9,2.25].forEach((r,i)=>{tone(r,.09,2600+i*90,"sine",.03,.005,3400);tone(r+.12,.07,3000+i*60,"sine",.025,.005,3700)});
+/* B: reverent gem light */
+pad(2.4,3.7,[174.6,220,261.6],.035);pad(2.4,3.7,[87.3],.05);pad(2.6,3.4,[349,440,523],.02);pad(4.4,1.8,[196,246.9,293.7],.03);tone(2.6,3.4,440,"sine",.015,.8);
+for(let i=0;i<14;i++)tone(2.7+i*.23,1.4,[1318,1568,1976,2093,1760][i%5],"sine",.03,.005);
+/* C: the guardians strike */
+tone(5.55,1.4,70,"sine",.3,.01,28);noise(5.55,.7,.2,"lowpass",1800,120);tone(5.6,3.3,46,"sawtooth",.07,.3,38);tone(5.6,3.3,49,"sawtooth",.05,.3);
+tone(5.7,3,110,"sawtooth",.025,1.2);tone(5.7,3,116.5,"sawtooth",.025,1.2);tone(5.7,3,164.8,"square",.015,1.4);
+noise(5.9,.18,.18,"highpass",1500,3000);noise(6.15,.14,.16,"highpass",1500,3200);noise(6.6,.25,.14,"highpass",1200,2600);noise(6.4,1.2,.16,"lowpass",900,90);noise(6,1.3,.07,"bandpass",300,2400);
+/* D: cold hope */
+[[8.8,220],[9.5,261.6],[10.1,329.6],[10.7,440]].forEach(([r,f])=>{tone(r,1.8,f,"triangle",.06,.008);tone(r,1.8,f*2,"sine",.02,.008)});pad(8.7,3.2,[110,164.8,220],.025);
+/* title swell */
+[261.6,329.6,392,523.3].forEach(f=>tone(11.4,3,f,"triangle",.06,.12));tone(11.4,3,130.8,"sine",.08,.1);tone(11.7,2.4,1568,"sine",.05,.01);tone(12,2.2,2093,"sine",.04,.01)}
+function introSoundStop(){if(!IAU||!ac)return;const g=IAU.g,t=ac.currentTime;try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.9)}catch(e){}IAU=null}
+const _ei99=endIntro;endIntro=function(){introSoundStop();return _ei99.apply(this,arguments)};
+["pointerdown","keydown","touchstart"].forEach(ev=>addEventListener(ev,()=>{if(typeof INTRO!="undefined"&&INTRO){ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state=="suspended")ac.resume()}},{capture:true,passive:true}));
+const _di99=drawIntro;drawIntro=function(){_di99();if(!INTRO)return;if(!IAU&&!mute&&ac&&ac.state=="running")introSoundStart();
+if(!mute&&(!ac||ac.state!="running")){X.setTransform(DPR,0,0,DPR,0,0);const pu=.55+.45*Math.sin(performance.now()/300),fs=Math.round(Math.max(12,Math.min(W,H*1.6)/46));X.font="700 "+fs+"px system-ui";X.textAlign="right";X.fillStyle="rgba(0,0,0,.55)";const tx="\u{1F50A} Tap or press any key for sound",w=X.measureText(tx).width;X.fillRect(W-w-26,H-Math.min(H*.09,50)-fs*2.4,w+18,fs*1.8);X.fillStyle="rgba(255,236,190,"+pu+")";X.fillText(tx,W-16,H-Math.min(H*.09,50)-fs*1.1);X.textAlign="left"}};
+
 initIcons();bootIntro();requestAnimationFrame(frame);
 </script></body></html>
