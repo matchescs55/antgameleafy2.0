@@ -121,6 +121,7 @@ const KBA=[
 {id:"jump",n:"Jump",d:["l"],t:"Hop over hazards. Press again in the air for a double jump, and again to smash the ground."},
 {id:"swap",n:"Swap weapon",d:["Tab","e"],t:"Switch between your two equipped weapons."},
 {id:"act",n:"Interact",d:["f"],t:"Talk, open chests, use furniture, enter doors and place things."},
+{id:"pw",n:"Super power",d:["q"],t:"Use your boss-earned power (flight, invisibility, explosive breath). Lasts 5s, recharges 10s. R switches power."},
 {id:"bomb",n:"Place bomb",d:["g"],t:"Drop a bomb if you have one. It explodes after a short fuse."},
 {id:"jr",n:"Journal",d:["b"],t:"Open quests, story, bestiary and your items."},
 {id:"map",n:"World map",d:["m"],t:"Open the world map and travel between zones."},
@@ -279,7 +280,7 @@ for(let i=0;i<110;i++){const x=80+rnd()*(WW-160),y=80+rnd()*(WH-160);if(free(x,y
 for(const[x,y]of[[1500,1200],[700,500],[1900,800],[1000,1650]])if(free(x,y,30))BUSH.push({x,y,r:16,t:"chest"});
 for(let i=0;i<650;i++){const x=rnd()*WW,y=rnd()*WH;if(free(x,y,6))DEC.push({x,y,t:rnd()<.3?"f":"g",e:i%4,p:rnd()*9,h:8+rnd()*8})}
 for(let i=0;i<46;i++){const x=300+rnd()*(WW-400),y=200+rnd()*(WH-500),d=H2(x-NEST.x,y-NEST.y);if(d>400&&free(x,y,30)&&GEMS.every(g=>H2(g.x-x,g.y-y)>260))mkE(["beetle","mnd","aphid","spk","shb","brw","spider","dgc","bmb","spl"][i%10],x,y)}
-for(const g of GEMS)mkE(g.t,g.x,g.y,1);for(let i=0;i<16;i++){const x=120+rnd()*(WW-240),y=120+rnd()*(WH-240);if(free(x,y,22))ITM.push({x,y,t:"leaf",b:rnd()*6,vy:0})}if(!(G&&G.cave))SOL.push({x:CAVE.x,y:CAVE.y,r:46,t:"seal"});
+for(const g of GEMS)mkE(g.t,g.x,g.y,1);for(let i=0;i<8;i++){const x=120+rnd()*(WW-240),y=120+rnd()*(WH-240);if(free(x,y,22))ITM.push({x,y,t:"leaf",b:rnd()*6,vy:0})}if(!(G&&G.cave))SOL.push({x:CAVE.x,y:CAVE.y,r:46,t:"seal"});
 NPC=[{x:ALT.x+70,y:ALT.y+40,n:"Elder",a:0},{x:NEST.x+60,y:NEST.y-30,n:"Tiny",a:2},{x:NEST.x-30,y:NEST.y+70,n:"Mama",a:4},{x:SHOPPOS.x,y:SHOPPOS.y,n:"Merchant",a:0}];SOL=SOL.filter(s=>s.t=="pond"||H2(s.x-SHOPPOS.x,s.y-SHOPPOS.y)>95);BUSH=BUSH.filter(b=>H2(b.x-SHOPPOS.x,b.y-SHOPPOS.y)>85);ITM=ITM.filter(i=>H2(i.x-SHOPPOS.x,i.y-SHOPPOS.y)>70);let q2=777;const r2=()=>(q2=q2*16807%2147483647)/2147483647;for(let i=0;i<900;i++){const x=r2()*WW,y=r2()*WH;if(free(x,y,6)&&H2(x-SHOPPOS.x,y-SHOPPOS.y)>60)DEC.push({x,y,t:"g",p:r2()*9,h:9+r2()*9})}}
 function mkE(t,x,y,boss){const d=ED[t],hh=Math.ceil(d.hp*(1+.3*((G&&G.ng)|0)));ENM.push({t,x,y,hp:hh,mh:hh,r:d.r,s:0,tm:R(0,1.5),a:0,wa:R(0,6),kx:0,ky:0,fl:0,ph:R(0,9),home:{x,y},boss})}
 function newGame(){gen();P={x:NEST.x+40,y:NEST.y-80,a:0,hp:6,max:6,atk:0,hit:1,roll:0,rx:1,ry:0,inv:0,kx:0,ky:0,ph:0,r:11,moving:0,wp:0,cmb:0,lt:9,hold:0,crit:0,pf:0,dur:.3,fin:0};G={st:"play",crumbs:0,gems:0,altar:0,t:0,own:[1,0,0,0,0,0,0,0],leaves:0,lf:0,lv:1,b:{hp:0,sp:0,dm:0,mg:0},eq:{hat:0,scarf:0,cape:0,acc:0,armor:0,skin:0,mark:0,trail:0,aura:0,orb:0,wing:0},ow:{},ht:[],sa:0,l1:null,l2:null,k2:0,tr:{},fa:0,fb:0,fh:0,ng:0,fed:0,qh:0,dt:0,tip:0,hs:0,slow:0,card:0,cardT:"",fd:{},qv:0,qt:0,qtt:0,fade:0,hel:null};cam.x=P.x;cam.y=P.y;ov("");setWpn(0);say("Find the 3 Sun Gems! East, north and northwest.",4200)}
@@ -328,8 +329,8 @@ if(P.crit>0){dmg*=2;P.crit=0;st=1;float(e.x,e.y-e.r-34,"COUNTER!","#7ad0ff")}
 e.hp-=dmg;e.fl=.15;if(st)e.stun=e.boss?.35:.9;const k=e.boss?120:300;e.kx=Math.cos(ang)*k;e.ky=Math.sin(ang)*k;if(e.s==2){e.s=3;e.tm=.5}
 float(e.x,e.y-e.r-6,dmg,dmg>2?"#ffd24a":"#fff");burst(e.x,e.y,"#fff",6);spark(e.x,e.y,dmg>2?"#ffd24a":"#fff8c0",9,270);ringFx(e.x,e.y,"#fff",e.r+16);G.hs=.07;sh=5;snd(220,.1,"square",.08,100);if(e.hp<=0&&!e.dead)killE(e)}
 function killE(e){e.dead=1;const T=ED[e.t];if(T.bomb){SW.push({x:e.x,y:e.y,r:6,max:75,l:1,p:0,dmg:2});sh=6;snd(100,.3,"sawtooth",.1,50)}burst(e.x,e.y,T.c[0],e.boss?36:14,e.boss?220:120);spark(e.x,e.y,T.c[0],e.boss?22:8,e.boss?330:200);ringFx(e.x,e.y,T.c[0],e.boss?120:50);if(e.boss)ringFx(e.x,e.y,"#fff",190);
-if(G.lv==4&&e.boss)zoneKill(e);else if(e.boss&&T.fin)finalDown(e);else if(e.boss){G.tr[e.t]=1;if(GEMS.some(g=>g.t==e.t))drop(e.x,e.y,"gem:"+GEMS.findIndex(g=>g.t==e.t));else{for(let k=0;k<5;k++)drop(e.x+R(-24,24),e.y+R(-24,24),"leaf");G.k2++;if(G.k2>=4)setTimeout(toL3,2400)}drop(e.x+34,e.y,{bk:"wpn:1",sq:"wpn:2",hr:"hc",gol:"wpn:3",scp:"wpn:4",mq:"wpn:5",cc:"wpn:6"}[e.t]);G.hs=.25;G.slow=1.2;say("Guardian defeated! Grab the loot!",3500);for(const x of ENM)if(x.baby)x.dead=1}
-else{const r=Math.random();drop(e.x,e.y,r<.1?"bread":r<.28?"apple":r<.34?"heart":"crumb");if(Math.random()<(G.lv==4?.45:.28))drop(e.x+10,e.y,"leaf")}}
+if(G.lv==4&&e.boss)zoneKill(e);else if(e.boss&&T.fin)finalDown(e);else if(e.boss){G.tr[e.t]=1;if(GEMS.some(g=>g.t==e.t))drop(e.x,e.y,"gem:"+GEMS.findIndex(g=>g.t==e.t));else{for(let k=0;k<3;k++)drop(e.x+R(-24,24),e.y+R(-24,24),"leaf");G.k2++;if(G.k2>=4)setTimeout(toL3,2400)}drop(e.x+34,e.y,{bk:"wpn:1",sq:"wpn:2",hr:"hc",gol:"wpn:3",scp:"wpn:4",mq:"wpn:5",cc:"wpn:6"}[e.t]);G.hs=.25;G.slow=1.2;say("Guardian defeated! Grab the loot!",3500);for(const x of ENM)if(x.baby)x.dead=1}
+else{const r=Math.random();drop(e.x,e.y,r<.1?"bread":r<.28?"apple":r<.34?"heart":"crumb");if(Math.random()<(G.lv==4?.22:.14))drop(e.x+10,e.y,"leaf")}}
 function doHit(){P.hit=1;const w=WP[P.wp],L=lvl(),fin=P.fin,reach=w.reach+L*5+(fin?14:0),arc=fin?9:w.arc+L*.05,dmg=w.dmg+(L>=3?1:0)+(fin?1:0)+G.b.dm;
 slashFx(w,reach,arc,fin);const inArc=(o,r)=>{const dx=o.x-P.x,dy=o.y-P.y,d=H2(dx,dy);if(d>reach+r)return 0;let da=Math.abs(Math.atan2(dy,dx)-P.a);da=Math.min(da,6.283-da);return da<arc||d<r+14};
 for(const e of ENM)if(inArc(e,e.r)){const aa=Math.atan2(e.y-P.y,e.x-P.x);hitE(e,dmg,fin||w.pull,aa);if(w.pull&&!e.boss){e.kx=-Math.cos(aa)*420;e.ky=-Math.sin(aa)*420}if(P.wp==1){P.fg=(P.fg|0)+1;if(P.fg%5==0){P.hp=Math.min(P.max,P.hp+1);float(P.x,P.y-24,"Bite!","#ff8aa0")}}}
@@ -491,7 +492,7 @@ for(let i=0;i<80;i++){const x=120+rnd()*(WW-240),y=120+rnd()*(WH-240);if(H2(x-30
 for(let i=0;i<100;i++){const x=80+rnd()*(WW-160),y=80+rnd()*(WH-160);if(free(x,y,30)&&H2(x-300,y-1650)>120)BUSH.push({x,y,r:17,t:"bush"})}
 for(let i=0;i<520;i++){const x=rnd()*WW,y=rnd()*WH;if(free(x,y,6))DEC.push({x,y,t:"c",p:rnd()*9,h:8+rnd()*12})}
 BUSH.push({x:700,y:1250,r:16,t:"chest",loot:"wpn:7"},{x:1500,y:1550,r:16,t:"chest",loot:"hc"});
-for(let i=0;i<24;i++){const x=120+rnd()*(WW-240),y=120+rnd()*(WH-240);if(free(x,y,22))ITM.push({x,y,t:i<5?"rock":"leaf",b:rnd()*6,vy:0})}
+for(let i=0;i<24;i++){const x=120+rnd()*(WW-240),y=120+rnd()*(WH-240);if(free(x,y,22))ITM.push({x,y,t:i<5?"rock":(i%2?"leaf":"crumb"),b:rnd()*6,vy:0})}
 for(let i=0;i<40;i++){const x=300+rnd()*(WW-400),y=150+rnd()*(WH-300);if(H2(x-300,y-1650)>450&&free(x,y,20))mkE(["shb","phs","beetle","aeg","spider","smn","bmb","spl"][i%8],x,y)}
 for(const b of B2)mkE(b[0],b[1],b[2],1)}
 const SHOP=[["b","hp","Tough Shell","+1 heart (price rises)",6,3],["b","sp","Swift Legs","+10% move speed",5,3],["b","dm","Strong Jaws","+1 damage",14,2],["b","mg","Honey Magnet","Pull loot from farther",4,2],["armor",1,"Acorn Armor","Big hits do 1 less damage",14],["w","ht","Honey Tree","Grows by the nest, hit it for honey",12,3],["w","rk","Glow Rock","Pick up, then attack to throw",5,99],
@@ -628,12 +629,12 @@ case"f2":ring(e.p2?18:14,125);for(let i=0;i<3;i++)tg(P.x+R(-120,120),P.y+R(-120,
 case"f3":ring(12,150);for(let i=0;i<(e.p2?6:4);i++)tg(P.x+R(-140,140),P.y+R(-140,140),.7+i*.2,65);break;default:if(ED[e.t].pat)zspec(e,ap,tg,ring)}
 if(e.p3)ring(8,140);e.sp2=n}
 function placeFinal(t,x,y,w){const ok=(a,b)=>w.SOL.every(q=>H2(q.x-a,q.y-b)>q.r+60);let px=x,py=y;for(let i=0;i<80&&!ok(px,py);i++){px=x+R(-240,240);py=y+R(-240,240)}const hold=ENM;ENM=[];mkE(t,px,py,1);w.ENM.push(ENM[0]);ENM=hold}
-function finalDown(e){G.fd[e.t]=1;G.tr[e.t]=1;G.hs=.3;G.slow=1.4;sh=18;const T=ED[e.t];for(let k=0;k<14;k++)drop(e.x+R(-44,44),e.y+R(-44,44),"leaf");drop(e.x+30,e.y,"hc");burst(e.x,e.y,T.c[0],60,260);for(const x of ENM)if(x.baby)x.dead=1;
+function finalDown(e){G.fd[e.t]=1;G.tr[e.t]=1;G.hs=.3;G.slow=1.4;sh=18;const T=ED[e.t];for(let k=0;k<7;k++)drop(e.x+R(-44,44),e.y+R(-44,44),"leaf");drop(e.x+30,e.y,"hc");burst(e.x,e.y,T.c[0],60,260);for(const x of ENM)if(x.baby)x.dead=1;
 if(e.t=="f3"){say("The Great Serpent falls! Leafy is the hero of the meadow!",5000);setTimeout(()=>{if(G.st=="play")finale()},4200)}
 else if(G.fd.f1&&G.fd.f2){say("Both final bosses are down! Grab the loot, the Queen calls you...",5500);setTimeout(()=>{if(G.lv!=3&&G.st=="play")toL3()},6500)}
-else say(T.nm+" defeated! Now find the other final boss.",4500)}
+else say(e.t=="f1"?"The Giant Grasshopper falls! But something terrible stirs in the Crystal Caverns... go back into the dungeon!":T.nm+" defeated! Now find the other final boss.",6500)}
 function queenTalk(){if(G.st!="play")return;G.st="queen";let t;if(G.X&&G.X.cq){G.X.qt=0;G.X.w5=0;G.X.w2=0}
-if(G.qEarly&&G.qv==0){t="Welcome, little Leafy! You may visit me any time. But the caverns are still in darkness. Free them first, then bring me food and I shall have a great task for you."}else if(G.qv==0){G.qv=1;t="Brave Leafy, you freed the caverns! But darkness stirs again. A <b>new final boss</b> has awakened in the <b>Meadow (level 1)</b> and another in the <b>Crystal Caverns (level 2)</b>.<br>Defeat them both and return to me.";if(G.l1)placeFinal("f1",1300,1050,G.l1);if(G.l2)placeFinal("f2",1700,1100,G.l2)}
+if(G.qEarly&&G.qv==0){t="Welcome, little Leafy! You may visit me any time. But the caverns are still in darkness. Free them first, then bring me food and I shall have a great task for you."}else if(G.qv==0){G.qv=1;t="Brave Leafy, you freed the caverns! But darkness stirs again. A <b>new final boss</b> has awakened in the <b>Meadow (level 1)</b> and another in the <b>Crystal Caverns (level 2)</b>.<br>Defeat the Grasshopper first. Once it falls, the new horror in the caverns will awaken. Defeat them both and return to me.";if(G.l1)placeFinal("f1",1300,1050,G.l1);if(G.l2)placeFinal("f2",1700,1100,G.l2)}
 else if(G.qv==1&&G.fd.f1&&G.fd.f2){G.qv=2;t="You did it! But the worst is yet to come... The <b>Great Serpent</b>, the <b>third and last boss</b>, has taken my hall. Defeat her, Leafy!";mkE("f3",1200,1000,1)}
 else t=G.qv==2?"Defeat the Great Serpent, Leafy! She guards my hall.":"Hello, Leafy!";
 ov(`<div class="card"><h2><img class="ti" src="${IMU("crown",40)}">${G.X&&G.X.cq?qName():"Queen Antonia"}</h2><p>${t}</p><button class="btn" onclick="closeQ()">Yes, Majesty!</button>${G.X&&G.X.cq&&G.qv>=1?`<button class="btn" onclick="closeQ();queenTalkX()">Ask for a blessing</button>`:""}</div>`)}
@@ -2139,15 +2140,15 @@ G.t+=dt;sh=Math.max(0,sh-dt*30);for(const p of PAR){p.x+=p.vx*dt;p.y+=p.vy*dt;p.
 mt=0;if(CN.upd)CN.upd(CN.t,dt);if(CN.steps&&CN.si>=CN.steps.length){cineEnd();_dr30();return}clampCam();const _np=NPC;NPC=[];try{_dr30()}finally{NPC=_np}if(CN&&CN.over){X.setTransform(DPR,0,0,DPR,0,0);CN.over(CN.t)}if(CN&&CN.t>=CN.dur)cineEnd()};
 
 /* ===== final bosses always appear once level 1 is cleared ===== */
-const _pf40=placeFinal;placeFinal=function(t,x,y,w){if(w&&w.ENM.some(e=>e.t==t&&!e.dead))return;if(t=="f1"&&!(G.tr&&G.tr.gol&&G.tr.scp&&G.tr.mq&&G.tr.cc&&G.tr.f2))return;_pf40(t,x,y,w)};
+const _pf40=placeFinal;placeFinal=function(t,x,y,w){if(w&&w.ENM.some(e=>e.t==t&&!e.dead))return;if(t=="f1"&&!(G.tr&&G.tr.gol&&G.tr.scp&&G.tr.mq&&G.tr.cc))return;if(t=="f2"&&!(G.tr&&G.tr.f1))return;_pf40(t,x,y,w)};
 const finOK=()=>!!(G&&G.tr&&G.X&&!G.nmm&&!TUT&&G.tr.bk&&G.tr.sq&&G.tr.hr);
-const caveClear=()=>!!(G.tr&&G.tr.gol&&G.tr.scp&&G.tr.mq&&G.tr.cc&&G.tr.f2);
-const finNeed=t=>finOK()&&!G.tr[t]&&!(G.fd&&G.fd[t])&&(t!="f1"||caveClear());
+const caveClear=()=>!!(G.tr&&G.tr.gol&&G.tr.scp&&G.tr.mq&&G.tr.cc);
+const finNeed=t=>finOK()&&!G.tr[t]&&!(G.fd&&G.fd[t])&&(t!="f1"||caveClear())&&(t!="f2"||!!G.tr.f1);
 function ensureL(n){const t=n==1?"f1":"f2";if(!finNeed(t))return 0;const w=G.lv==n?{SOL,ENM}:n==1?G.l1:G.l2;if(!w||w.ENM.some(e=>e.t==t&&!e.dead))return 0;placeFinal(t,n==1?1300:1700,n==1?1050:1100,w);return 1}
 const _g40=gen2;gen2=function(){_g40();if(finNeed("f2"))placeFinal("f2",1700,1100,{SOL,ENM})};
 const _u40=update;update=function(dt){_u40(dt);G.fc=(G.fc||0)-dt;if(G.fc>0)return;G.fc=1;if(!finOK())return;const a=ensureL(1),b=ensureL(2);
-if(b&&!G.X.finsp){G.X.finsp=1;if(G.lv==1||G.lv==2){sh=14;snd(90,.9,"sawtooth",.14,40);say("The ground shakes! The Iron Cockroach has awakened in the Caverns!",6000)}}
-if(a&&!G.X.finsp1){G.X.finsp1=1;if(G.lv==1||G.lv==2){sh=16;snd(90,.9,"sawtooth",.14,40);say("The caverns are clear! The Giant Grasshopper has awakened in the Meadow!",6500)}}};
+if(b&&!G.X.finsp){G.X.finsp=1;if(G.lv==1||G.lv==2){sh=14;snd(90,.9,"sawtooth",.14,40);say("The ground shakes! The Iron Cockroach has awakened in the Caverns! Enter the dungeon once more.",7000)}}
+if(a&&!G.X.finsp1){G.X.finsp1=1;if(G.lv==1||G.lv==2){sh=16;snd(90,.9,"sawtooth",.14,40);say("The Giant Grasshopper has awakened in the Meadow! Beat it, then return to the Caverns.",6500)}}};
 
 /* ===== charge smash, air combo, double-jump smash, stacked hearts, HUD+ ===== */
 let QKX=0;
@@ -2157,7 +2158,7 @@ const _a50=attack;attack=function(){const was=P.atk;_a50();if(was>0||P.atk<=0||G
 if(P.z>3){P.ac=Math.min(3,(P.ac|0)+1);P.cbm=[1.5,1.9,2.7][P.ac-1];P.vz=Math.max(P.vz,P.ac==3?260:140);float(P.x,P.y-52,"AIR COMBO x"+P.ac,"#8ad0ff");if(P.ac==3){for(let i=0;i<3;i++)SW.push({x:P.x,y:P.y,r:10+i*8,max:130+i*20,l:1,p:1});burst(P.x,P.y,"#8ad0ff",30,240);sh=Math.max(sh,10)}}};
 const _j50=jump;jump=function(){if(G.st=="play"&&!(P.cage>0)&&P.z>2&&!P.dj&&!P.plg&&!P.smf){P.dj=1;P.vz=400;P.sm=1;P.ac=0;float(P.x,P.y-44,"DOUBLE JUMP!","#8ad0ff");burst(P.x,P.y,"#cfeaff",14,120);ringFx(P.x,P.y,"#cfeaff",50);snd(700,.15,"triangle",.07,1300);return}_j50()};
 function smashLand(){sh=20;snd(60,.8,"sawtooth",.18,24);for(let i=0;i<4;i++)SW.push({x:P.x,y:P.y,r:10+i*8,max:120+i*22,l:1,p:1});ringFx(P.x,P.y,"#ffb040",160);burst(P.x,P.y,"#ffb040",34,220);burst(P.x,P.y,"rgba(190,170,130,.8)",30,200);float(P.x,P.y-40,"GROUND SMASH!","#ffb040");
-for(const e of ENM)if(!e.dead&&!e.lock&&H2(e.x-P.x,e.y-P.y)<160+e.r){hitE(e,Math.max(3,2*(WP[P.wp].dmg+(G.b.dm|0))),1,Math.atan2(e.y-P.y,e.x-P.x));if(!e.boss)e.stun=Math.max(e.stun||0,.6)}gainXp(3,1);const c=G.X.cnt=G.X.cnt||{};c.cs2=(c.cs2|0)+1}
+for(const e of ENM)if(!e.dead&&!e.lock&&H2(e.x-P.x,e.y-P.y)<130+e.r){hitE(e,Math.max(2,Math.ceil(1.2*(WP[P.wp].dmg+(G.b.dm|0)))),1,Math.atan2(e.y-P.y,e.x-P.x));if(!e.boss)e.stun=Math.max(e.stun||0,.35)}gainXp(3,1);const c=G.X.cnt=G.X.cnt||{};c.cs2=(c.cs2|0)+1}
 const _u50=update;update=function(dt){_u50(dt);if(G.st!="play")return;
 if(P.sm&&!P.smf&&P.vz<=0&&P.z>10){P.sm=0;P.smf=1;P.vz=-1050;float(P.x,P.y-44,"SMASH!","#ff9a3a");snd(300,.3,"sawtooth",.1,90)}
 if(P.smf){P.inv=Math.max(P.inv,.15);if(P.z>0)burst(P.x,P.y,"#ffb040",1,40);else{P.smf=0;smashLand()}}
@@ -2909,5 +2910,44 @@ const _ei99=endIntro;endIntro=function(){introSoundStop();return _ei99.apply(thi
 const _di99=drawIntro;drawIntro=function(){_di99();if(!INTRO)return;if(!IAU&&!mute&&ac&&ac.state=="running")introSoundStart();
 if(!mute&&(!ac||ac.state!="running")){X.setTransform(DPR,0,0,DPR,0,0);const pu=.55+.45*Math.sin(performance.now()/300),fs=Math.round(Math.max(12,Math.min(W,H*1.6)/46));X.font="700 "+fs+"px system-ui";X.textAlign="right";X.fillStyle="rgba(0,0,0,.55)";const tx="\u{1F50A} Tap or press any key for sound",w=X.measureText(tx).width;X.fillRect(W-w-26,H-Math.min(H*.09,50)-fs*2.4,w+18,fs*1.8);X.fillStyle="rgba(255,236,190,"+pu+")";X.fillText(tx,W-16,H-Math.min(H*.09,50)-fs*1.1);X.textAlign="left"}};
 
+/* ===== v27: smash charges, tougher economy, final-boss powers ===== */
+var SMC=5,SMT=0,SMK="",SMW=0;
+const _u27=update;update=function(dt){if(G.st=="play"){const k=G.lv+":"+(G.zn&&G.zn.id||"");if(k!=SMK){SMK=k;SMC=5;SMT=0}
+if(SMT>0){SMT-=dt;if(SMT<=0){SMC=5;SMT=0;float(P.x,P.y-50,"SMASH READY","#ffd24a")}}
+if(SMC<=0&&P.sm&&!P.smf){P.sm=0;if(P.z>10)float(P.x,P.y-44,"RECHARGING "+Math.ceil(SMT)+"s","#9ab")}}
+const was=P.smf;_u27(dt);if(G.st!="play")return;if(P.smf&&!was){SMC=Math.max(0,SMC-1);if(SMC==0)SMT=15}
+powerTick(dt)};
+/* powers */
+var PWA=0,PWC=0,PWK=null,PWB=0;
+const PWD={f1:{n:"Flight",c:"#8ad0ff",g:"Ruby Diamond",gc:"#ff4a5a"},f2:{n:"Invisibility",c:"#cfa8ff",g:"Sapphire Diamond",gc:"#4ab0ff"},f3:{n:"Explosive Breath",c:"#ff9a3a",g:"Amethyst Diamond",gc:"#c06aff"}};
+const pwHave=()=>Object.keys(PWD).filter(k=>G.X&&G.X.pw&&G.X.pw[k]);
+function pwUse(){if(G.st!="play"||P.cage>0)return;const h=pwHave();if(!h.length)return;if(!PWK||!h.includes(PWK))PWK=h[0];if(PWA>0)return;if(PWC>0){float(P.x,P.y-50,"POWER RECHARGING "+Math.ceil(PWC)+"s","#9ab");return}PWA=5;PWB=0;const d=PWD[PWK];float(P.x,P.y-56,d.n.toUpperCase()+"!",d.c);burst(P.x,P.y,d.c,36,220);ringFx(P.x,P.y,d.c,120);sh=Math.max(sh,8);snd(220,.6,"sawtooth",.1,880)}
+function pwCycle(){const h=pwHave();if(h.length<2||PWA>0)return;PWK=h[(h.indexOf(PWK)+1)%h.length];float(P.x,P.y-50,PWD[PWK].n,PWD[PWK].c)}
+function powerTick(dt){if(PWC>0&&PWA<=0)PWC=Math.max(0,PWC-dt);if(PWA<=0)return;PWA-=dt;PWB-=dt;
+if(PWK=="f1"){P.z=Math.max(P.z,46+Math.sin(performance.now()/160)*5);P.vz=0;P.dj=1;P.sm=0;P.inv=Math.max(P.inv,.1);if(Math.random()<dt*40)burst(P.x,P.y,"#cfeaff",1,50)}
+else if(PWK=="f2"){P.inv=Math.max(P.inv,.2);if(Math.random()<dt*20)burst(P.x,P.y,"#cfa8ff",1,40)}
+else if(PWK=="f3"){if(PWB<=0){PWB=.14;const a=P.a;for(let i=0;i<9;i++){const r=40+i*20,aa=a+R(-.22,.22);burst(P.x+Math.cos(aa)*r,P.y+Math.sin(aa)*r,i%2?"#ff7a2a":"#ffd24a",2,90)}
+for(const e of ENM){if(e.dead||e.lock)continue;const dx=e.x-P.x,dy=e.y-P.y,d=H2(dx,dy);if(d<210+e.r){let da=Math.atan2(dy,dx)-a;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)<.6&&(e.pbt||0)<=0){e.pbt=.35;hitE(e,Math.max(2,Math.ceil(1.5*(WP[P.wp].dmg+(G.b.dm|0)))),0,Math.atan2(dy,dx))}}}
+if(Math.random()<.4)snd(90+Math.random()*60,.15,"sawtooth",.05,50)}for(const e of ENM)if(e.pbt>0)e.pbt-=dt}
+if(PWA<=0){PWA=0;PWC=10;burst(P.x,P.y,PWD[PWK].c,20,120)}}
+const _fd27=finalDown;finalDown=function(e){_fd27(e);const t=e.t,d=PWD[t];if(!d)return;G.X=G.X||{};G.X.pw=G.X.pw||{};G.X.gm=G.X.gm||{};if(G.X.pw[t])return;G.X.pw[t]=1;G.X.gm[t]=1;PWK=PWK||t;
+for(let i=0;i<3;i++)ringFx(e.x,e.y,d.gc,100+i*50);burst(e.x,e.y,d.gc,60,300);float(e.x,e.y-60,"\u25C6 "+d.g.toUpperCase()+" \u25C6",d.gc);
+setTimeout(()=>{if(G.st=="play"){say(d.g+" claimed! New super power: "+d.n+" ("+(PC?"press Q":"tap the POWER button")+", lasts 5s, recharge 10s)",6500);snd(520,1,"triangle",.1,1500)}},1800)};
+addEventListener("keydown",e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k=="q"&&!e.repeat)pwUse();else if(k=="r"&&!e.repeat)pwCycle()});
+{const b=document.createElement("div");b.className="b";b.id="pwb";b.style.cssText="right:176px;bottom:94px;width:54px;height:54px;display:none;font:900 10px system-ui;color:#fff;text-align:center;line-height:54px;background:rgba(40,20,70,.7);border:2px solid #ffd24a;border-radius:50%;touch-action:none";b.textContent="POWER";document.body.appendChild(b);
+b.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();if(PWA<=0&&PWC<=0)pwUse();else if(PWA<=0&&pwHave().length>1)pwCycle();else pwUse()});
+const s=document.createElement("style");s.textContent="body.pc #pwb{display:none!important}body.cine #pwb,body.intro #pwb{display:none!important}";document.head.appendChild(s)}
+const _d27=draw;draw=function(){const inv=PWA>0&&PWK=="f2";if(inv)window.__invis=1;_d27();window.__invis=0;
+if(G.st=="play"||G.st=="menu"){const b=document.getElementById("pwb");if(b){const h=pwHave().length>0&&!document.body.classList.contains("pc")&&G.st=="play";b.style.display=h?"block":"none";if(h){const d=PWD[PWK||pwHave()[0]];b.style.borderColor=d.c;b.textContent=PWA>0?Math.ceil(PWA)+"s":PWC>0?Math.ceil(PWC)+"s":"POWER";b.style.opacity=PWC>0&&PWA<=0?.6:1}}}
+if(G.st!="play")return;X.save();X.setTransform(DPR,0,0,DPR,0,0);X.textAlign="center";X.textBaseline="middle";X.lineJoin="round";
+if(SMC<5||SMT>0){const cx=W/2,y=H-18;for(let i=0;i<5;i++){X.fillStyle=i<SMC?"#ffb040":"rgba(40,30,20,.6)";X.strokeStyle="#3b2a1a";X.lineWidth=2;X.beginPath();X.arc(cx-40+i*20,y,7,0,7);X.fill();X.stroke()}if(SMT>0){X.font="800 10px system-ui";X.fillStyle="#fff";X.fillText("smash "+Math.ceil(SMT)+"s",cx,y-16)}}
+const h=pwHave();if(h.length){const k=PWK&&h.includes(PWK)?PWK:h[0],d=PWD[k],y=H-44;X.font="900 12px system-ui";X.lineWidth=3.5;X.strokeStyle="#2a1a3a";X.fillStyle=d.c;const t=d.n+(PWA>0?"  "+PWA.toFixed(1)+"s":PWC>0?"  recharge "+Math.ceil(PWC)+"s":"  READY"+(PC?" (Q)"+(h.length>1?" R=switch":""):""));X.strokeText(t,W/2,y);X.fillText(t,W/2,y)}
+X.restore()};
+const _lb27=leafyBody;leafyBody=function(...a){if(window.__invis){X.save();X.globalAlpha=.3;try{_lb27(...a)}finally{X.restore()}}else _lb27(...a)};
+/* economy */
+SHOP.forEach(s=>{if(typeof s[4]=="number"&&s[5]!="u"&&!s.px){s[4]=Math.ceil(s[4]*1.6);s.px=1}});
+
+/* harder final bosses */
+Object.assign(ED.f1,{hp:112,sp:102,rest:.26,wu:.28,ct:.55});Object.assign(ED.f2,{hp:145,sp:114,rest:.3,wu:.17,ct:.38});Object.assign(ED.f3,{hp:185,sp:104,rest:.28,wu:.25,ct:.5,dmg:3});
 initIcons();bootIntro();requestAnimationFrame(frame);
 </script></body></html>
